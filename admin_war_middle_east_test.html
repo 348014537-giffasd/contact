@@ -1,1 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>حرب الأدمن - مكافآت الفعالية</title>
 
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo & Reem Kufi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            100: '#FFF8DC',
+                            200: '#FFE27D',
+                            300: '#FFD700',
+                            400: '#E6C200',
+                            500: '#D4AF37',
+                            600: '#AA7C11',
+                            700: '#8B6508',
+                            800: '#5C4000',
+                            900: '#2A1B00',
+                        },
+                        gothic: {
+                            bg: '#060409',
+                            panel: '#120d1b',
+                            border: '#362848',
+                            red: '#7e1017',
+                            crimson: '#bd1522'
+                        }
+                    },
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        kufi: ['Reem Kufi', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #060409;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .gothic-bg {
+            background:
+                radial-gradient(circle at 50% 8%, rgba(212, 175, 55, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 50% 22%, rgba(189, 21, 34, 0.24) 0%, transparent 68%),
+                linear-gradient(180deg, #07050c 0%, #110c19 55%, #060409 100%);
+        }
+
+        .flame {
+            width: 10px;
+            height: 22px;
+            background: radial-gradient(ellipse at bottom, #fff3a1 0%, #ff8800 55%, rgba(255, 0, 0, 0) 100%);
+            border-radius: 50% 50% 20% 20%;
+            animation: flicker 0.2s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 8px rgba(255, 115, 0, 0.75));
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(0.95) rotate(-2deg); opacity: 0.75; }
+            100% { transform: scale(1.1) rotate(2deg); opacity: 0.95; }
+        }
+
+        .gold-text-glow {
+            background: linear-gradient(180deg, #FFF8DC 0%, #FFD700 48%, #C48F12 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(255, 215, 0, 0.22));
+        }
+
+        .tab-btn {
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8a1119 0%, #c81928 55%, #52070d 100%);
+            border: 1px solid rgba(255, 215, 0, 0.75);
+            box-shadow: 0 4px 18px rgba(189, 21, 34, 0.45), inset 0 1px 0 rgba(255, 248, 220, 0.35);
+            color: #FFF8DC;
+        }
+
+        .rank-card {
+            background: linear-gradient(155deg, rgba(28, 20, 40, 0.92) 0%, rgba(13, 9, 20, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .rank-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+
+        .rank-card.top-one {
+            background: linear-gradient(155deg, rgba(46, 32, 20, 0.95) 0%, rgba(22, 13, 28, 0.97) 55%, rgba(12, 8, 18, 0.98) 100%);
+            border: 1.5px solid rgba(255, 215, 0, 0.85);
+            box-shadow: 0 12px 34px rgba(212, 175, 55, 0.16), 0 10px 28px rgba(0, 0, 0, 0.75);
+        }
+
+        .rank-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: linear-gradient(45deg, transparent 46%, rgba(255, 215, 0, 0.06) 50%, transparent 54%);
+            transform: rotate(28deg);
+            animation: shine 7s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(28deg); }
+            22%, 100% { transform: translateX(100%) rotate(28deg); }
+        }
+
+        .reward-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(8, 6, 12, 0.68);
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.65rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .rank-card.top-one .reward-item {
+            border-color: rgba(255, 215, 0, 0.2);
+            background: rgba(18, 12, 8, 0.72);
+        }
+    </style>
+</head>
+<body class="gothic-bg min-h-screen relative pb-14">
+
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Side Flames -->
+    <div class="fixed top-0 left-0 w-7 h-full pointer-events-none z-10 flex flex-col justify-around items-center opacity-55">
+        <div class="flame"></div>
+        <div class="flame"></div>
+        <div class="flame"></div>
+    </div>
+    <div class="fixed top-0 right-0 w-7 h-full pointer-events-none z-10 flex flex-col justify-around items-center opacity-55">
+        <div class="flame"></div>
+        <div class="flame"></div>
+        <div class="flame"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-md mx-auto relative z-20 px-4 pt-6">
+
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <div class="flex justify-center items-center gap-2.5 mb-2">
+                <span class="h-[1.5px] w-12 bg-gradient-to-r from-transparent to-gold-400/80"></span>
+                <i class="fa-solid fa-chess-king text-gold-300 text-xl"></i>
+                <span class="h-[1.5px] w-12 bg-gradient-to-l from-transparent to-gold-400/80"></span>
+            </div>
+
+            <h1 class="font-kufi text-3xl font-bold gold-text-glow tracking-wide mb-1.5">
+                مكافآت الفعالية
+            </h1>
+            <p class="text-xs text-gold-200/80 font-bold tracking-wider">
+                ⚔️ حرب الأدمن - الشرق الأوسط ⚔️
+            </p>
+        </header>
+
+        <!-- Tab Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-gothic-panel/95 p-1.5 border border-gold-500/35 mb-7 shadow-xl">
+            <button id="tabAdminBtn" type="button" onclick="switchTab('admin')" class="tab-btn active py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-shield text-gold-300"></i>
+                <span>مكافآت الادمن</span>
+            </button>
+            <button id="tabSupporterBtn" type="button" onclick="switchTab('supporter')" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 text-gray-400 hover:text-gray-200">
+                <i class="fa-solid fa-gem text-amber-400"></i>
+                <span>مكافآت الداعمين</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: ADMIN REWARDS -->
+        <section id="tabAdmin" class="space-y-4">
+
+            <!-- Top 1 Admin -->
+            <article class="rank-card top-one rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gold-400/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-700 flex items-center justify-center text-lg shadow-md">
+                            🥇
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="font-extrabold text-xl gold-text-glow">توب 1</h2>
+                                <span class="text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-2.5 py-0.5 rounded-full border border-emerald-400/40">$100</span>
+                            </div>
+                            <span class="text-[11px] text-gold-200/75">المركز الأول</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-crown text-2xl text-gold-300"></i>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gold-100">700,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-100">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-chess-queen text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">VIP5 * 15D</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-image text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">15D * خلفية الغرفة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 2 Admin -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-400/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-100 to-slate-500 flex items-center justify-center text-base shadow">
+                            🥈
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-slate-100">توب 2</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$80</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">560,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gray-200">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-chess-queen text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">VIP4 * 15D</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-image text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">15D * خلفية الغرفة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 3 Admin -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-amber-700/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-800 flex items-center justify-center text-base shadow">
+                            🥉
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-amber-200">توب 3</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$60</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">420,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gray-200">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-image text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">15D * خلفية الغرفة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 4 Admin -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-purple-800/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-900/80 border border-purple-500/35 flex items-center justify-center text-purple-100 font-extrabold text-sm">
+                            #4
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-purple-100">توب 4</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$40</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">280,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-image text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">10D * خلفية الغرفة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 5 Admin -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-purple-800/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-900/80 border border-purple-500/35 flex items-center justify-center text-purple-100 font-extrabold text-sm">
+                            #5
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-purple-100">توب 5</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$20</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">140,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-image text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">10D * خلفية الغرفة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار</span>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- TAB 2: SUPPORTER REWARDS -->
+        <section id="tabSupporter" class="space-y-4 hidden">
+
+            <!-- Top 1 Supporter -->
+            <article class="rank-card top-one rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gold-400/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-700 flex items-center justify-center text-lg shadow-md">
+                            🥇
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="font-extrabold text-xl gold-text-glow">توب 1</h2>
+                                <span class="text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-2.5 py-0.5 rounded-full border border-emerald-400/40">$80</span>
+                            </div>
+                            <span class="text-[11px] text-gold-200/75">المركز الأول</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-gem text-2xl text-amber-400"></i>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gold-100">560,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-gift text-rose-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-100">هدية مخصصة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-id-card text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">الشخصي المتحرك</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-hashtag text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">تصميم ID مخصص</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-dragon text-emerald-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-emerald-200">الدخلة</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 2 Supporter -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-400/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-100 to-slate-500 flex items-center justify-center text-base shadow">
+                            🥈
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-slate-100">توب 2</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$60</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">420,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-gift text-rose-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gray-200">هدية مخصصة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-id-card text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">الشخصي المتحرك</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-hashtag text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">ID خاص AABBC*15D</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gray-200">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-dragon text-emerald-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-emerald-200">الدخلة</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 3 Supporter -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-amber-700/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-800 flex items-center justify-center text-base shadow">
+                            🥉
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-amber-200">توب 3</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">210,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-id-card text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">الشخصي المتحرك</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار مخصص</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-hashtag text-sky-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-sky-200">ID خاص AABBCC*15D</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-medal text-amber-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gray-200">وسام</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-dragon text-emerald-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-emerald-200">الدخلة</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 4 Supporter -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-purple-800/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-900/80 border border-purple-500/35 flex items-center justify-center text-purple-100 font-extrabold text-sm">
+                            #4
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-purple-100">توب 4</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$20</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">140,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار الصورة الشخصية</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-comment-dots text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">فقاعة المحادثة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-dragon text-emerald-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-emerald-200">الدخلة</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Top 5 Supporter -->
+            <article class="rank-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-purple-800/25">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-900/80 border border-purple-500/35 flex items-center justify-center text-purple-100 font-extrabold text-sm">
+                            #5
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-lg text-purple-100">توب 5</h2>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">$10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="reward-item">
+                        <i class="fa-solid fa-coins text-gold-300 text-base w-5 text-center"></i>
+                        <span class="font-bold text-gray-100">70,000 كوينز</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-circle-user text-gold-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-gold-200">إطار الصورة الشخصية</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-comment-dots text-purple-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-purple-200">فقاعة المحادثة</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fa-solid fa-dragon text-emerald-400 text-base w-5 text-center"></i>
+                        <span class="font-semibold text-emerald-200">الدخلة</span>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+    </div>
+
+    <!-- Tab Switcher & Particle Script -->
+    <script>
+        function switchTab(type) {
+            const adminTab = document.getElementById('tabAdmin');
+            const supporterTab = document.getElementById('tabSupporter');
+            const adminBtn = document.getElementById('tabAdminBtn');
+            const supporterBtn = document.getElementById('tabSupporterBtn');
+
+            if (type === 'admin') {
+                adminTab.classList.remove('hidden');
+                supporterTab.classList.add('hidden');
+                adminBtn.classList.add('active');
+                adminBtn.classList.remove('text-gray-400', 'hover:text-gray-200');
+                supporterBtn.classList.remove('active');
+                supporterBtn.classList.add('text-gray-400', 'hover:text-gray-200');
+            } else {
+                supporterTab.classList.remove('hidden');
+                adminTab.classList.add('hidden');
+                supporterBtn.classList.add('active');
+                supporterBtn.classList.remove('text-gray-400', 'hover:text-gray-200');
+                adminBtn.classList.remove('active');
+                adminBtn.classList.add('text-gray-400', 'hover:text-gray-200');
+            }
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        const particleCount = window.innerWidth < 480 ? 22 : 35;
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.6,
+                color: Math.random() > 0.45 ? '#FFD700' : '#bd1522',
+                speedY: Math.random() * -0.55 - 0.2,
+                opacity: Math.random() * 0.5 + 0.15
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.opacity;
+                ctx.fill();
+
+                p.y += p.speedY;
+                if (p.y < -10) {
+                    p.y = canvas.height + 10;
+                    p.x = Math.random() * canvas.width;
+                }
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+    </script>
+</body>
+</html>
