@@ -751,7 +751,6 @@
                 adminBtn.classList.add('text-gray-400', 'hover:text-gray-200');
             }
         }
-
         const canvas = document.getElementById('particleCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -762,6 +761,7 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
+        // ===== 原有：向上飘的粒子 =====
         const particles = [];
         const particleCount = window.innerWidth < 480 ? 22 : 35;
         for (let i = 0; i < particleCount; i++) {
@@ -775,8 +775,32 @@
             });
         }
 
-        function animateParticles() {
+        // ===== 新增：金色粒子从右上往左下飘落 =====
+        const rainParticles = [];
+        const rainCount = window.innerWidth < 480 ? 18 : 30;
+        const goldColors = ['#FFD700', '#FFF8DC', '#E6C200', '#FFE27D'];
+
+        function makeRainParticle(fromTopRight) {
+            return {
+                x: fromTopRight ? canvas.width + Math.random() * 150 : Math.random() * canvas.width,
+                y: fromTopRight ? Math.random() * canvas.height * 0.5 : Math.random() * canvas.height,
+                radius: Math.random() * 1.6 + 0.6,
+                color: goldColors[Math.floor(Math.random() * goldColors.length)],
+                vx: -(Math.random() * 0.35 + 0.15),   // 向左
+                vy: Math.random() * 0.45 + 0.25,      // 向下
+                baseOpacity: Math.random() * 0.4 + 0.2,
+                phase: Math.random() * Math.PI * 2
+            };
+        }
+
+        for (let i = 0; i < rainCount; i++) {
+            rainParticles.push(makeRainParticle(false));
+        }
+
+        function animateParticles(timestamp) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 原有粒子
             for (const p of particles) {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
@@ -790,11 +814,31 @@
                     p.x = Math.random() * canvas.width;
                 }
             }
+
+            // 新增斜向金色粒子（带轻微闪烁）
+            const t = timestamp * 0.002;
+            for (const p of rainParticles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.baseOpacity * (0.7 + 0.3 * Math.sin(t + p.phase));
+                ctx.fill();
+
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < -10 || p.y > canvas.height + 10) {
+                    Object.assign(p, makeRainParticle(true));
+                }
+            }
+
             ctx.globalAlpha = 1;
             requestAnimationFrame(animateParticles);
         }
 
-        animateParticles();
+        requestAnimationFrame(animateParticles);
+
+
     </script>
 </body>
 </html>
